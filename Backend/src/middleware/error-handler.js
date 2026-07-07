@@ -1,7 +1,11 @@
 export const errorHandler = (err, req, res, next) => {
-  console.log('error in request: ', err.message);
-   return res.status(err.status || 500).json({
-        status: false,
-        message:err.message ||  "something went wrong try again later",
-    });
-  } 
+  console.error('Error:', err.message);
+  
+  const status = err.status || 500;
+  const message = err.message || "Something went wrong, please try again later";
+  
+  return res.status(status).json({
+    success: false,
+    message: message
+  });
+}; 

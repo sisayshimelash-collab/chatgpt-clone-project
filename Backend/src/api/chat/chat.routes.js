@@ -1,15 +1,10 @@
- import express from 'express';
+import express from 'express';
 const chatRouter = express.Router();
 import { createconversationController, getconversationController } from './controller/chat.controller.js';
+import { validateConversationInput } from '../../middleware/validate-request.js';
 
-chatRouter.post('/conversations', createconversationController);
+chatRouter.post('/conversations', validateConversationInput, createconversationController);
 
 chatRouter.get("/conversations", getconversationController);
-
-
-
-chatRouter.get("/conversations", (req, res) => {
-  res.send("conversations api get");
-});
 
 export default chatRouter;

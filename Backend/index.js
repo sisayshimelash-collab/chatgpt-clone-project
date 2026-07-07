@@ -3,38 +3,51 @@ import cors from "cors";
 import express from 'express';
 import db from './db/db.config.js';
 import mainRouter from './src/api/main.routes.js';
+import { errorHandler } from './src/middleware/error-handler.js';
+import { validateEnv } from './src/middleware/validate-env.js';
+
 const app = express();
-app.use(cors());
+
+const allowedOrigins = process.env.ALLOWED_ORIGINS 
+  ? process.env.ALLOWED_ORIGINS.split(',') 
+  : ['http://localhost:5174'];
+
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
+  credentials: true
+}));
+
 app.use(express.json());
 app.use("/api", mainRouter);
-
-// app.post('api/chat/conversations', (req, res)=>{
-// res.send('post method')
-
-// });
-
-// app.get("api/chat/conversations", (req, res) => {
-//   res.send("get method");
-// });
-
+app.use(errorHandler);
 
 async function startServer(){
-try {
-const connection = await db.getConnection();
-console.log("Database connected successfully");
-connection.release();
+  try {
+    validateEnv();
+    
+    const connection = await db.getConnection();
+    console.log("Database connected successfully");
+    connection.release();
 
-app.listen(3777, err =>{
-if(err){
-    throw err;   
-}
+    const PORT = process.env.PORT || 3777;
+    
+    app.listen(PORT, err => {
+      if(err){
+        throw err;   
+      }
+      console.log(`Server is running on port http://localhost:${PORT}`);
+    });
 
-console.log("server is running on port http://localhost:3777");
-});
-
-}catch (error) {
-    console.error("Error connecting to the database:", error.message);
-}
+  } catch (error) {
+    console.error("Error starting server:", error.message);
+    process.exit(1);
+  }
 }
 
 startServer();

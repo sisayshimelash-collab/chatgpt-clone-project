@@ -68,37 +68,31 @@ const getMessageById = async messageId => {
 
 
 export async function createConversationService(question) {
-  try {
-    // validation
-    if (!question || !question.trim()) {
-      const error = new Error("Question is required");
-      error.status = 400;
-      throw error;
-    }
-
-const historyRows = await getRecentConversationRows(5);
-
-    //save to database
-
-   const [result] = await db.execute('INSERT INTO conversations (content, role) VALUES (?, "user")', [
-      question,
-    ]);
-
-  const {text, totalTokens} = await generateAssistantAnswer({  historyRows, question});  
-
-const createAssistantMessageResult = await db.execute('INSERT INTO conversations (role, content, token_count) VALUES (?, ?, ?)', ['assistant', text, totalTokens]); 
- 
-
-
-const userConversation = await getMessageById(result.insertId);
-const assistantConversation = await getMessageById(createAssistantMessageResult[0].insertId);
-
-    return {
-    userConversation, 
-    assistantConversation
-    
-    };
-  } catch (error) {
+  if (!question || !question.trim()) {
+    const error = new Error("Question is required");
+    error.status = 400;
     throw error;
   }
+
+  const historyRows = await getRecentConversationRows(5);
+
+  const [result] = await db.execute(
+    'INSERT INTO conversations (content, role) VALUES (?, "user")', 
+    [question]
+  );
+
+  const { text, totalTokens } = await generateAssistantAnswer({ historyRows, question });  
+
+  const createAssistantMessageResult = await db.execute(
+    'INSERT INTO conversations (role, content, token_count) VALUES (?, ?, ?)', 
+    ['assistant', text, totalTokens]
+  ); 
+
+  const userConversation = await getMessageById(result.insertId);
+  const assistantConversation = await getMessageById(createAssistantMessageResult[0].insertId);
+
+  return {
+    userConversation, 
+    assistantConversation
+  };
 }
