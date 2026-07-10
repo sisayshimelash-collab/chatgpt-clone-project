@@ -29,7 +29,8 @@ const generateAssistantAnswer = async ({ historyRows, question }) => {
   const result = await geminiClient.models.generateContent({
     model: GEMINI_MODEL,
     config: {
-      maxOutputTokens: 1024,
+      maxOutputTokens: 8192,
+      temperature: 0.7,
     },
     contents: [
       ...formattedHistory,

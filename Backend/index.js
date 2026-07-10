@@ -10,7 +10,7 @@ const app = express();
 
 const allowedOrigins = process.env.ALLOWED_ORIGINS 
   ? process.env.ALLOWED_ORIGINS.split(',') 
-  : ['http://localhost:5174'];
+  : ['https://chatgpt-clone-project-flame.vercel.app/'];
 
 app.use(cors({
   origin: (origin, callback) => {
@@ -31,6 +31,8 @@ async function startServer(){
   try {
     validateEnv();
     
+    console.log(`Attempting to connect to database at ${process.env.DB_HOST}...`);
+    
     const connection = await db.getConnection();
     console.log("Database connected successfully");
     connection.release();
@@ -46,6 +48,7 @@ async function startServer(){
 
   } catch (error) {
     console.error("Error starting server:", error.message);
+    console.error("Full error details:", error);
     process.exit(1);
   }
 }
