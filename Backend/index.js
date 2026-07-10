@@ -10,7 +10,7 @@ const app = express();
 
 const allowedOrigins = process.env.ALLOWED_ORIGINS 
   ? process.env.ALLOWED_ORIGINS.split(',') 
-  : ['https://chatgpt-clone-project-flame.vercel.app/'];
+  : ['https://gpt-clone-silk.vercel.app/'];
 
 app.use(cors({
   origin: (origin, callback) => {
