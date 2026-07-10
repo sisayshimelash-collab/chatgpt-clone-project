@@ -16,31 +16,26 @@ function App() {
 
   const messagesEndRef = useRef(null);
 
-  // Auto scroll
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({
       behavior: "smooth",
     });
   };
 
-  // Fetch conversations on first load
   useEffect(() => {
     fetchConversations();
   }, []);
 
-  // Scroll when messages change
   useEffect(() => {
     scrollToBottom();
   }, [conversations, isLoading]);
 
-  // GET conversations
   const fetchConversations = async () => {
     try {
       const response = await axios.get(`${API_BASE_URL}/chat/conversations`);
 
       console.log("GET RESPONSE:", response.data);
 
-      // Adjust this depending on your backend response
       const conversationsData = response.data?.message?.conversations || [];
 
       setConversations(
@@ -53,7 +48,10 @@ function App() {
     }
   };
 
-  // SEND message
+  const handleNewChat = () => {
+    setConversations([]);
+  };
+
   const handleSendMessage = async (question) => {
     if (!question?.trim()) return;
 
@@ -124,7 +122,7 @@ function App() {
 
   return (
     <div className="app">
-      <Sidebar />
+      <Sidebar onNewChat={handleNewChat} />
 
       <main className="chat">
         <ChatHeader />

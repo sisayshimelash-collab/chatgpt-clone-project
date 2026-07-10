@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import styles from './Sidebar.module.css';
 
-export default function Sidebar() {
+export default function Sidebar({ onNewChat }) {
   return (
     <aside className={styles.sidebar}>
       <div className={styles.header}>
@@ -19,16 +19,16 @@ export default function Sidebar() {
             <PanelLeftClose size={20} />
           </div>
         </div>
-        <button className={styles.iconBtn}>
+        <button className={styles.iconBtn} onClick={onNewChat}>
           <MessageSquare size={20} />
         </button>
       </div>
 
       <nav className={styles.nav}>
-        <a href='#' className={styles.item}>
+        <button onClick={onNewChat} className={styles.item}>
           <MessageSquare size={18} />
           <span>New chat</span>
-        </a>
+        </button>
         <a href='#' className={styles.item}>
           <Search size={18} />
           <span>Search chats</span>
