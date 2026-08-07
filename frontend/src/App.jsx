@@ -23,30 +23,8 @@ function App() {
   };
 
   useEffect(() => {
-    fetchConversations();
-  }, []);
-
-  useEffect(() => {
     scrollToBottom();
   }, [conversations, isLoading]);
-
-  const fetchConversations = async () => {
-    try {
-      const response = await axios.get(`${API_BASE_URL}/chat/conversations`);
-
-      console.log("GET RESPONSE:", response.data);
-
-      const conversationsData = response.data?.message?.conversations || [];
-
-      setConversations(
-        Array.isArray(conversationsData) ? conversationsData : [],
-      );
-    } catch (error) {
-      console.error("Error fetching conversations:", error);
-
-      setConversations([]);
-    }
-  };
 
   const handleNewChat = () => {
     setConversations([]);
